@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,16 +12,18 @@ public class ControlMenu : MonoBehaviour
         SceneManager.LoadScene("Creditos");
     }
 
-    public void SalirAlMenu()
+    public void VolverAlMenu()
     {
         SceneManager.LoadScene("Menu");
     }
+    
+    public void Salir() 
+    {
 
-    public void Salir() {
         #if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
+            EditorApplication.isPlaying = false;
         #else
-        Application.Quit();
+            Application.Quit();
         #endif
     }
 }
