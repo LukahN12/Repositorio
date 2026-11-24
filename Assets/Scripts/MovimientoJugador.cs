@@ -2,10 +2,13 @@ using System;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(BoxCollider2D))]
 [RequireComponent(typeof(SpriteRenderer))]
 [RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(AudioSource))]
 
 public class MovimientoJugador : MonoBehaviour
 {
@@ -80,6 +83,16 @@ public class MovimientoJugador : MonoBehaviour
 
     private ControlHUD controlHUD;
 
+    private ControlDatosJuego controlDatosJuego;
+
+    [Header("Audio")]
+
+    [SerializeField] private AudioClip sonidoSalto;
+
+    [SerializeField] private AudioClip sonidoHerido;
+
+    private AudioSource fuenteAudio;
+
     // Se ejecuta antes que el Start y se ejecuta INCLUSO si el script esta desactivado. 
     private void Awake() {
         
@@ -92,7 +105,7 @@ public class MovimientoJugador : MonoBehaviour
 
         hitbox = GetComponent<BoxCollider2D>();
 
-      
+        
     }
 
     void inicializaHUD()
@@ -124,6 +137,16 @@ public class MovimientoJugador : MonoBehaviour
         tiempoInicio = Time.time;
 
         inicializaHUD();
+
+        controlDatosJuego = ControlDatosJuego.instance;
+        if (controlDatosJuego == null)
+        {
+            Debug.LogError("No se encontró una instancia de ControlDatosJuego en la escena.", this);
+            return;
+        } else
+        {
+            controlDatosJuego.reiniciarPartida();
+        }
     }
 
     // Update is called once per frame
@@ -165,6 +188,11 @@ public class MovimientoJugador : MonoBehaviour
         if (actionSaltar.action.WasPressedThisFrame() && tocandoSuelo)
         {
             pendienteSaltar = true;
+
+            if (sonidoSalto != null && fuenteAudio != null)
+            {
+                fuenteAudio.PlayOneShot(sonidoSalto);
+            }
         }
     }
 
@@ -302,6 +330,12 @@ public class MovimientoJugador : MonoBehaviour
         if (!vulnerable) return;
         vulnerable = false;
         VidaTotal--;
+
+        if (sonidoHerido != null && fuenteAudio != null)
+        {
+            fuenteAudio.PlayOneShot(sonidoHerido);
+        }
+
         controlHUD.setVidas(vidaActual);
         if (sprite != null)
         {
@@ -316,8 +350,27 @@ public class MovimientoJugador : MonoBehaviour
 
     public void FinJuego()
     {
-        Debug.Log("Fin del juego");
-        gameObject.SetActive(false);
+        if (controlDatosJuego != null)
+        {
+            Debug.LogError("No se encontró una instancia de ControlDatosJuego en la escena.",this);
+            return;
+        }
+
+        controlDatosJuego.guardarResultado(false, 0);
+        SceneManager.LoadScene("FinNivel");
+    }
+
+    public void Victoria()
+    {
+        if (controlDatosJuego != null)
+        {
+            Debug.LogError("No se encontró una instancia de ControlDatosJuego en la escena.", this);
+            return;
+        }
+        puntos = vidaActual*100 + Mathf.Max(0,tiempoLimite - tiempoEmpleado);
+        pendienteSaltar = false;
+        controlDatosJuego.guardarResultado(true, puntos);
+        SceneManager.LoadScene("FinNivel");
     }
 
     private void HacerVulnerable()
