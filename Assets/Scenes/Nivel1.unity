@@ -1761,7 +1761,7 @@ MonoBehaviour:
   puntos: 0
   segundosInvulnerable: 2
   VidaTotal: 5
-  tiempoLimite: 100
+  tiempoLimite: 300
   tiempoEmpleado: 0
   canvasHUD: {fileID: 1597496178}
   sonidoSalto: {fileID: 8300000, guid: cac980cd6db116447a4261069b1b0182, type: 3}
@@ -4196,9 +4196,6 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8070031288898446725, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1636121391}
     - targetCorrespondingSourceObject: {fileID: 8070031288898446725, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1636121388}
@@ -6866,20 +6863,6 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.23, y: 0.21}
   m_EdgeRadius: 0
---- !u!114 &1636121391
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1636121384}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60310357947f24d469a8dd2b61feeba1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ControlPowerup
-  cantidad: 2
-  sonidoPowerUp: {fileID: 8300000, guid: 0b80625a5ff85734dad675f2c250dee7, type: 3}
 --- !u!1 &1731135546
 GameObject:
   m_ObjectHideFlags: 0
@@ -7985,20 +7968,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4940941099521963926, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
   m_PrefabInstance: {fileID: 2446896298495992342}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2101299128
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2101299124}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 60310357947f24d469a8dd2b61feeba1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ControlPowerup
-  cantidad: 2
-  sonidoPowerUp: {fileID: 8300000, guid: 0b80625a5ff85734dad675f2c250dee7, type: 3}
 --- !u!61 &2101299129
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -8132,11 +8101,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4940941099521963926, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -20
+      value: 1.35
       objectReference: {fileID: 0}
     - target: {fileID: 4940941099521963926, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.05
+      value: -5.44
       objectReference: {fileID: 0}
     - target: {fileID: 4940941099521963926, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
       propertyPath: m_LocalPosition.z
@@ -8178,9 +8147,6 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8070031288898446725, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2101299128}
     - targetCorrespondingSourceObject: {fileID: 8070031288898446725, guid: 9c3c266da8e19a04c997375d944bd0fd, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2101299129}

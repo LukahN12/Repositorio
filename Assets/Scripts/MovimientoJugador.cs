@@ -1,8 +1,5 @@
-using System;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(BoxCollider2D))]
@@ -154,11 +151,9 @@ public class MovimientoJugador : MonoBehaviour
 
         entradaX = actionMover.action.ReadValue<Vector2>();
 
-        animarJugador();
-
         saltarJugador();
 
-        comprobarTecho();
+        animarJugador();
 
         ComprobarFinJuegoTiempo();
     }
@@ -167,10 +162,11 @@ public class MovimientoJugador : MonoBehaviour
     {
         tiempoReal = Time.time - tiempoInicio;
         tiempoEmpleado = Mathf.FloorToInt(tiempoReal);
-        controlHUD.setTiempo(tiempoLimite - tiempoEmpleado);
+        controlHUD.setTiempo(Mathf.CeilToInt(Mathf.Max(0,tiempoLimite - tiempoEmpleado)));
         if (tiempoEmpleado >= tiempoLimite)
         {
             FinJuego();
+            return;
         }
     }
 
@@ -319,7 +315,7 @@ public class MovimientoJugador : MonoBehaviour
     public void incrementarPuntos(int cantidad)
     {
 
-        if (cantidad <= 0) return;
+        if (cantidad < 0) return;
 
         controlHUD.setObjetivos((GameObject.FindGameObjectsWithTag("PowerUp").Length - 1));
         puntos += cantidad;
@@ -350,7 +346,7 @@ public class MovimientoJugador : MonoBehaviour
 
     public void FinJuego()
     {
-        if (controlDatosJuego != null)
+        if (controlDatosJuego == null)
         {
             Debug.LogError("No se encontró una instancia de ControlDatosJuego en la escena.",this);
             return;
@@ -362,11 +358,7 @@ public class MovimientoJugador : MonoBehaviour
 
     public void Victoria()
     {
-        if (controlDatosJuego != null)
-        {
-            Debug.LogError("No se encontró una instancia de ControlDatosJuego en la escena.", this);
-            return;
-        }
+
         puntos = vidaActual*100 + Mathf.Max(0,tiempoLimite - tiempoEmpleado);
         pendienteSaltar = false;
         controlDatosJuego.guardarResultado(true, puntos);

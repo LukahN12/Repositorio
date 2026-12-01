@@ -1,6 +1,6 @@
 using System;
-using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.Rendering.PostProcessing;
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(BoxCollider2D))]
 [RequireComponent(typeof(SpriteRenderer))]
@@ -25,6 +25,8 @@ public class ControlEnemigo : MonoBehaviour
 
     [SerializeField] private float tolerancia = 0.01f;
 
+    [SerializeField, UnityEngine.Min(1), Max(3)] private int tipo = 0;
+
     void Awake()
     {
         fisica = GetComponent<Rigidbody2D>();
@@ -43,20 +45,8 @@ public class ControlEnemigo : MonoBehaviour
         {
             return;
         }
-        
-        Vector2 posicionObjetivo;
-        if (moviendose) {
-            posicionObjetivo = posicionFinal;
-        } else {
-            posicionObjetivo = posicionOriginal;
-        }
 
-        if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia){
-            moviendose = !moviendose;
-            posicionObjetivo = moviendose ? posicionFinal : posicionOriginal;
-                
-        }
-        fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionObjetivo, velocidad * Time.fixedDeltaTime));
+        SelectorPatrulla(tipo);
 
         OrientarSprite();
         animarEnemigo();
@@ -120,5 +110,61 @@ public class ControlEnemigo : MonoBehaviour
         }
 
         
+    }
+
+    private void SelectorPatrulla(int tipoPatrulla)
+    {
+        if (tipoPatrulla == 1)
+        {
+            PatrullaBasica();
+        }
+    }
+
+    private void PatrullaBasica()
+    {
+        Vector2 posicionObjetivo;
+        if (moviendose)
+        {
+            posicionObjetivo = posicionFinal;
+        }
+        else
+        {
+            posicionObjetivo = posicionOriginal;
+        }
+
+        if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia)
+        {
+            moviendose = !moviendose;
+            posicionObjetivo = moviendose ? posicionFinal : posicionOriginal;
+
+        }
+        fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionObjetivo, velocidad * Time.fixedDeltaTime));
+    }
+
+    private void PatrullaEspera()
+    {
+        int espera = UnityEngine.Random.Range(2, 5);
+
+        Vector2 posicionObjetivo;
+        if (moviendose)
+        {
+            posicionObjetivo = posicionFinal;
+        }
+        else
+        {
+            posicionObjetivo = posicionOriginal;
+        }
+
+        if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia)
+        {
+            moviendose = !moviendose;
+            posicionObjetivo = moviendose ? posicionFinal : posicionOriginal;
+
+        }
+
+        WaitForSeconds wait = new WaitForSeconds(espera);
+
+
+        fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionObjetivo, velocidad * Time.fixedDeltaTime));
     }
 }
