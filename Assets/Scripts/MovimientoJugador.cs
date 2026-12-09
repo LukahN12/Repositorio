@@ -192,6 +192,26 @@ public class MovimientoJugador : MonoBehaviour
         }
     }
 
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        RaycastHit2D hitSuelo = Physics2D.Raycast(transform.position, Vector2.down, longitudRaycastDown, capaSuelo);
+
+        tocandoSuelo = hitSuelo.collider != null;
+
+        Color colorRayo = tocandoSuelo ? Color.green : Color.red;
+
+        Debug.DrawRay(transform.position, Vector2.down * longitudRaycastDown, colorRayo);
+
+        //Devuelve True UNA VEZ si el espacio a sido presionado, luego de eso se vuelve FALSE (Para registrar mantener presionado usar IsPressed() ) 
+        if (tocandoSuelo)
+        {
+            if (collision.gameObject.TryGetComponent(out PlataformaControl plataforma))
+            {
+                plataforma.Presionada();
+            }
+        }
+    }
+
     public void comprobarTecho()
     {
         RaycastHit2D hitSueloAbajo = Physics2D.Raycast(transform.position, Vector2.up, longitudRaycastUp, capaSuelo);
