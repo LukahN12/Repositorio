@@ -11,15 +11,13 @@ public class PlataformaControl : MonoBehaviour
 
     private BoxCollider2D hitbox;
 
-    [SerializeField] private Transform posicionOriginal;
-
-    [SerializeField] private Transform posicionFinal;
-
     [SerializeField,Min(0.1f),Max(2f)] private float velocidad = 0.5f;
 
     [SerializeField] private float tolerancia = 0.01f;
 
     [SerializeField,Max(3),Min(1)] private int tipo;
+
+    [SerializeField] private float tiempoEspera = 6f;
 
     [Header("ObjetosFamiliares")]
 
@@ -27,11 +25,21 @@ public class PlataformaControl : MonoBehaviour
 
     [SerializeField] private SpriteRenderer sprite;
 
-    [SerializeField] private GameObject[] objetosHermanos;
+    [SerializeField] private GameObject[] objetosHijos;
+
+    [Header("Coordenadas de la plataforma")]
+
+    private Vector2 posicionOriginal;
+
+    private Vector2 posicionFinal;
+
+    [SerializeField] private Vector2[] paradas;
 
     private Boolean moviendose = true;
 
     private Boolean activada = false;
+
+    private Boolean subiendo = true;
 
 
     void Awake()
@@ -73,6 +81,16 @@ public class PlataformaControl : MonoBehaviour
                 return;
             }
         }
+        else if (tipo == 4)
+        {
+            posicionOriginal = paradas[0];
+            posicionFinal = paradas[1];
+            if (paradas == null || paradas.Length < 2)
+            {
+                Debug.LogError("La plataforma ascensor necesita al menos dos paradas!");
+                return;
+            }
+        }
         else
         {
             Debug.LogError("Tipo de plataforma no válido!");
@@ -94,7 +112,7 @@ public class PlataformaControl : MonoBehaviour
         }
 
         Gizmos.color = Color.red;
-        Gizmos.DrawLine(posicionOriginal.position, posicionFinal.position);
+        Gizmos.DrawLine(posicionOriginal, posicionFinal);
     }
 
     private void tipador()
@@ -106,9 +124,14 @@ public class PlataformaControl : MonoBehaviour
         else if (tipo == 2)
         {
             PlataformaDerrumbable();
-        } else if (tipo == 3)
+        }
+        else if (tipo == 3)
         {
             PlataformaParpadeante();
+        }
+        else if (tipo == 4)
+        {
+            PlataformaAscensor();
         }
     }
 
@@ -117,17 +140,17 @@ public class PlataformaControl : MonoBehaviour
         Vector2 posicionObjetivo;
         if (moviendose)
         {
-            posicionObjetivo = posicionFinal.position;
+            posicionObjetivo = posicionFinal;
         }
         else
         {
-            posicionObjetivo = posicionOriginal.position;
+            posicionObjetivo = posicionOriginal;
         }
 
         if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia)
         {
             moviendose = !moviendose;
-            posicionObjetivo = moviendose ? posicionFinal.position : posicionOriginal.position;
+            posicionObjetivo = moviendose ? posicionFinal : posicionOriginal;
 
         }
         fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionObjetivo, velocidad * Time.fixedDeltaTime));
@@ -182,5 +205,58 @@ public class PlataformaControl : MonoBehaviour
             tiempoDesdePausa += Time.fixedDeltaTime;
             yield return new WaitForFixedUpdate();
         }
+    }
+
+    private void PlataformaAscensor()
+    {
+        int paradaActual = 1;
+
+        if (Vector2.Distance(fisica.position, posicionFinal) <= tolerancia)
+        {
+            moviendose = false;
+            do
+            {
+                if (tiempoEspera < 0f)
+                {
+                    if (subiendo)
+                    {
+                        if (paradaActual + 1 > paradas.Length)
+                        {
+                            posicionOriginal = posicionFinal;
+                            posicionFinal = paradas[paradaActual--];
+                            subiendo = false;
+                        }
+                        else
+                        {
+                            posicionOriginal = posicionFinal;
+                            posicionFinal = paradas[paradaActual++];
+                        }
+                    }
+                    else
+                    {
+                        if (paradaActual - 1 < 0)
+                        {
+                            posicionOriginal = posicionFinal;
+                            posicionFinal = paradas[paradaActual++];
+                            subiendo = true;
+                        }
+                        else
+                        {
+                            posicionOriginal = posicionFinal;
+                            posicionFinal = paradas[paradaActual--];
+                        }
+                    }
+       
+                    moviendose = true;
+                    tiempoEspera = 6f; // Reinicia el tiempo  de espera para la próxima parada
+                }
+                else
+                {
+                    tiempoEspera -= Time.fixedDeltaTime;
+                }
+            } while (!moviendose);
+        }
+
+        fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionFinal, velocidad * Time.fixedDeltaTime));
     }
 }
