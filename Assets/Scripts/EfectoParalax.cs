@@ -19,16 +19,17 @@ public class EfectoParalax : MonoBehaviour{
         if(camara == null)
         {
             Debug.LogError("Asigna una camara");
-            enabled = true;
+            enabled = false;
             return;
         }
+        ultimaPosicionCamara = camara.position;
     }
 
     // Update is called once per frame
     void LateUpdate()
     {
         Vector3 cambioCamara = camara.position - ultimaPosicionCamara;
-        transform.position = new Vector3(cambioCamara.x * factorHorizontal, cambioCamara.y, 0f);
+        transform.position += new Vector3(cambioCamara.x * factorHorizontal, cambioCamara.y, 0f);
         ultimaPosicionCamara = camara.position;
     }
 

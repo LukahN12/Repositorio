@@ -129,10 +129,6 @@ public class ControlEnemigo : MonoBehaviour
         {
             PatrullaEspera();
         }
-        if (tipoPatrulla == 3)
-        {
-            PatrullaParedBorde();
-        }
     }
 
     private void PatrullaBasica()
@@ -166,7 +162,7 @@ public class ControlEnemigo : MonoBehaviour
         }
         else
         {
-            posicionObjetivo = posicionOriginal;
+            posicionObjetivo = posicionOriginal; 
         }
 
         if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia)
@@ -224,25 +220,4 @@ public class ControlEnemigo : MonoBehaviour
         moviendoserRoutine = false;
     }
 
-    private void PatrullaParedBorde()
-    {
-        Vector2 posicionObjetivo;
-        if (moviendose)
-        {
-            posicionObjetivo = posicionFinal;
-        }
-        else
-        {
-            posicionObjetivo = posicionOriginal;
-        }
-
-        if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia)
-        {
-            moviendose = !moviendose;
-            posicionObjetivo = moviendose ? posicionFinal : posicionOriginal;
-
-        }
-        OrientarSprite();
-        fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionObjetivo, velocidad * Time.fixedDeltaTime));
-    }
 }

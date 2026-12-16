@@ -19,11 +19,11 @@ public class PlataformaControl : MonoBehaviour
 
     [SerializeField] private float tiempoEspera = 6f;
 
+    private float tiempoInicio;
+
+    private float tiempoTranscurrido;
+
     [Header("ObjetosFamiliares")]
-
-    [SerializeField] private GameObject padre;
-
-    [SerializeField] private SpriteRenderer sprite;
 
     [SerializeField] private GameObject[] objetosHijos;
 
@@ -41,6 +41,7 @@ public class PlataformaControl : MonoBehaviour
 
     private Boolean subiendo = true;
 
+    private int paradaActual = 1;
 
     void Awake()
     {
@@ -67,17 +68,17 @@ public class PlataformaControl : MonoBehaviour
         }
         else if (tipo == 2)
         {
-            if (sprite == null)
+            if (objetosHijos == null || objetosHijos.Length == 0)
             {
-                Debug.LogError("No hay sprite asignado para la plataforma parpadeante!");
+                Debug.LogError("No hay objetos hijos asignados para la plataforma derrumbable!");
                 return;
             }
         }
         else if (tipo == 3)
         {
-            if (sprite == null)
+            if (objetosHijos == null || objetosHijos.Length == 0)
             {
-                Debug.LogError("No hay sprite asignado para la plataforma parpadeante!");
+                Debug.LogError("No hay objetos hijos asignados para la plataforma parpadeante!");
                 return;
             }
         }
@@ -196,10 +197,10 @@ public class PlataformaControl : MonoBehaviour
                 tiempoDesdePausa = 0f;
                 yield return new WaitForSeconds(duracionPausa);
                 hitbox.enabled = false;
-                sprite.enabled = false;
+                DesaparecerHijos(false);
                 yield return new WaitForSeconds(duracionPausa);
                 hitbox.enabled = true;
-                sprite.enabled = true;
+                DesaparecerHijos(true);
                 yield break;
             }
             tiempoDesdePausa += Time.fixedDeltaTime;
@@ -207,56 +208,63 @@ public class PlataformaControl : MonoBehaviour
         }
     }
 
+    private void DesaparecerHijos(Boolean estado)
+    {
+        foreach (GameObject hijo in objetosHijos)
+        {
+            SpriteRenderer hijoSprite = hijo.GetComponent<SpriteRenderer>();
+            hijoSprite.enabled = estado;
+        }
+    }
+
     private void PlataformaAscensor()
     {
-        int paradaActual = 1;
+        tiempoInicio = Time.time;
 
         if (Vector2.Distance(fisica.position, posicionFinal) <= tolerancia)
         {
-            moviendose = false;
-            do
+            if (moviendose)
             {
-                if (tiempoEspera < 0f)
-                {
-                    if (subiendo)
-                    {
-                        if (paradaActual + 1 > paradas.Length)
-                        {
-                            posicionOriginal = posicionFinal;
-                            posicionFinal = paradas[paradaActual--];
-                            subiendo = false;
-                        }
-                        else
-                        {
-                            posicionOriginal = posicionFinal;
-                            posicionFinal = paradas[paradaActual++];
-                        }
-                    }
-                    else
-                    {
-                        if (paradaActual - 1 < 0)
-                        {
-                            posicionOriginal = posicionFinal;
-                            posicionFinal = paradas[paradaActual++];
-                            subiendo = true;
-                        }
-                        else
-                        {
-                            posicionOriginal = posicionFinal;
-                            posicionFinal = paradas[paradaActual--];
-                        }
-                    }
-       
-                    moviendose = true;
-                    tiempoEspera = 6f; // Reinicia el tiempo  de espera para la próxima parada
-                }
-                else
-                {
-                    tiempoEspera -= Time.fixedDeltaTime;
-                }
-            } while (!moviendose);
+                moviendose = false;
+                Invoke(nameof(CalcularRuta), tiempoEspera);
+            }
         }
 
         fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionFinal, velocidad * Time.fixedDeltaTime));
+    }
+
+    private void CalcularRuta()
+    {
+
+        Debug.Log("Cambiando de parada");
+        if (subiendo)
+        {
+            if (paradaActual + 1 >= paradas.Length)
+            {
+                posicionOriginal = posicionFinal;
+                posicionFinal = paradas[paradaActual--];
+                subiendo = false;
+            }
+            else
+            {
+                posicionOriginal = posicionFinal;
+                posicionFinal = paradas[paradaActual++];
+            }
+        }
+        else
+        {
+            if (paradaActual - 1 < 0)
+            {
+                posicionOriginal = posicionFinal;
+                posicionFinal = paradas[paradaActual++];
+                subiendo = true;
+            }
+            else
+            {
+                posicionOriginal = posicionFinal;
+                posicionFinal = paradas[paradaActual--];
+            }
+        }
+        moviendose = true;
     }
 }
