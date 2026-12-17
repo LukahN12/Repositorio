@@ -24962,7 +24962,7 @@ MonoBehaviour:
   velocidad: 0.5
   tolerancia: 0.01
   tipo: 3
-  tiempoEspera: 6
+  tiempoEspera: 3
   objetosHijos:
   - {fileID: 85997933}
   - {fileID: 808399122}

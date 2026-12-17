@@ -19,9 +19,9 @@ public class PlataformaControl : MonoBehaviour
 
     [SerializeField] private float tiempoEspera = 6f;
 
-    private float tiempoInicio;
+    [SerializeField] private float tiempoMedio = 3f;
 
-    private float tiempoTranscurrido;
+    private float tiempoInicio;
 
     [Header("ObjetosFamiliares")]
 
@@ -57,16 +57,7 @@ public class PlataformaControl : MonoBehaviour
 
     void Start()
     {
-        if (tipo == 1)
-        {
-            if (posicionOriginal == null || posicionFinal == null)
-            {
-                Debug.LogError("Ninguna de las posiciones de origen o destino pueden estar vacias!");
-                return;
-            }
-
-        }
-        else if (tipo == 2)
+        if (tipo == 2)
         {
             if (objetosHijos == null || objetosHijos.Length == 0)
             {
@@ -118,15 +109,7 @@ public class PlataformaControl : MonoBehaviour
 
     private void tipador()
     {
-        if (tipo == 1)
-        {
-            PlataformaMovil();
-        }
-        else if (tipo == 2)
-        {
-            PlataformaDerrumbable();
-        }
-        else if (tipo == 3)
+        if (tipo == 3)
         {
             PlataformaParpadeante();
         }
@@ -136,34 +119,9 @@ public class PlataformaControl : MonoBehaviour
         }
     }
 
-    private void PlataformaMovil()
-    {
-        Vector2 posicionObjetivo;
-        if (moviendose)
-        {
-            posicionObjetivo = posicionFinal;
-        }
-        else
-        {
-            posicionObjetivo = posicionOriginal;
-        }
-
-        if (Vector2.Distance(fisica.position, posicionObjetivo) <= tolerancia)
-        {
-            moviendose = !moviendose;
-            posicionObjetivo = moviendose ? posicionFinal : posicionOriginal;
-
-        }
-        fisica.MovePosition(Vector2.MoveTowards(fisica.position, posicionObjetivo, velocidad * Time.fixedDeltaTime));
-    }
-
     private void PlataformaDerrumbable()
     {
-        if (activada)
-        {
-            StartCoroutine(ParpadearRoutine(0.1f, 2f));
-            activada = false;
-        }
+        StartCoroutine(ParpadearRoutine(0.1f, 2f));
     }
 
     public void Presionada()
@@ -173,7 +131,7 @@ public class PlataformaControl : MonoBehaviour
             return;
         }
 
-        activada = true;
+        PlataformaDerrumbable();
         return;
     }
 
@@ -181,8 +139,9 @@ public class PlataformaControl : MonoBehaviour
     {
         if (!activada)
         {
+            Debug.Log("Iniciando parpadeo de la plataforma");
             activada = true;
-            StartCoroutine(ParpadearRoutine(5f, 3f));
+            StartCoroutine(ParpadearRoutine(tiempoMedio, tiempoEspera));
         }
     }
 
@@ -201,6 +160,11 @@ public class PlataformaControl : MonoBehaviour
                 yield return new WaitForSeconds(duracionPausa);
                 hitbox.enabled = true;
                 DesaparecerHijos(true);
+                if (tipo == 3)
+                {
+                    activada = false;
+                    yield break;
+                }
                 yield break;
             }
             tiempoDesdePausa += Time.fixedDeltaTime;
