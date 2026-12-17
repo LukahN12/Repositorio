@@ -1,10 +1,12 @@
-using System;
+ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using static UnityEngine.Rendering.DebugUI;
 
 public class ControlTrampas : MonoBehaviour
 {
+    [SerializeField] private GameObject hijo;
+
     private Boolean activada = false;
 
     private Boolean disparando = false;
@@ -57,29 +59,32 @@ public class ControlTrampas : MonoBehaviour
         }
     }
 
-    private System.Collections.IEnumerator DispararRoutine(float pausaCada, float duracionPausa)
+    private System.Collections.IEnumerator DispararRoutine(
+        float pausaCada,
+        float duracionPausa)
     {
-        float tiempoDesdePausa = 0f;
 
-        while (SceneManager.GetActiveScene().name == "Nivel1")  // Reemplaza "Nivel1" con el nombre de tu escena
+        float tiempoDesdePausa = 0f;
+        while (SceneManager.GetActiveScene().name == "Nivel1")
         {
             if (tiempoDesdePausa >= pausaCada)
             {
-                activada = true; 
+                activada = true;
+
+               
 
                 tiempoDesdePausa = 0f;
 
                 yield return new WaitForSeconds(duracionPausa);
 
                 activada = false;
-
                 disparando = false;
 
                 yield break;
             }
+
             tiempoDesdePausa += Time.fixedDeltaTime;
             yield return new WaitForFixedUpdate();
-            disparando = true;
         }
     }
 
@@ -94,9 +99,13 @@ public class ControlTrampas : MonoBehaviour
         {
             animadorTrampa.Play("TrampaFuegoAnim");
 
+            hijo.SetActive(true);
+
         } else
         {
             animadorTrampa.Play("TrampaFuegoIdle");
+
+            hijo.SetActive(false);
         }
     }
 }

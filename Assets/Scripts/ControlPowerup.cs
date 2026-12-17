@@ -17,7 +17,7 @@ public class ControlPowerup : MonoBehaviour
         if (collision.gameObject.TryGetComponent(out MovimientoJugador movimientoJugador))
         {
             movimientoJugador.incrementarPuntos(cantidad);
-            bool ultimoPowerup = GameObject.FindGameObjectsWithTag("PowerUp").Length == 0; 
+            bool ultimoPowerup = GameObject.FindGameObjectsWithTag("PowerUp").Length == 1; 
             AudioSource audioSource = GetComponent<AudioSource>();
 
             Destroy(gameObject);
